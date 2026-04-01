@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interview History | AI Hire</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="premium-dashboard history-page">
+
+    <nav class="premium-sidebar">
+        <div class="sidebar-top">
+            <div class="brand-logo">AI Hire<span class="dot">.</span></div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="/view_all" class="nav-item active"><i class="fas fa-history"></i> My History</a>
+                <a href="/results" class="nav-item"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a href="/profile" class="nav-item"><i class="fas fa-user-circle"></i> Profile</a>
+            </div>
+        </div>
+        <div class="sidebar-bottom">
+            <a href="/logout" class="nav-item logout-btn-red"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="main-viewport">
+        <div class="dashboard-content">
+            
+            <header class="dashboard-header">
+                <div class="welcome-text">
+                    <h1>Interview History</h1>
+                    <p>Review performance metrics and session recordings from your past evaluations.</p>
+                </div>
+<div class="header-tools">
+    <a href="/profile" class="avatar-link" title="View Profile">
+        <div class="user-avatar-circle">{{ initials }}</div>
+    </a>
+</div>
+            </header>
+
+            <section class="premium-controls-row">
+                <div class="premium-search">
+                    <i class="fas fa-search"></i>
+                    <!-- ✅ KEY: Matches the JS function -->
+                    <input type="text" id="history-search" placeholder="Filter by company or role..." onkeyup="filterHistoryTable()">
+                </div>
+                <div class="filter-pills">
+                    <!-- ✅ KEY: Matches the JS function -->
+                    <button class="pill active" onclick="filterHistoryStatus('all', this)">All Sessions</button>
+                    <button class="pill" onclick="filterHistoryStatus('completed', this)">Completed</button>
+                    <button class="pill" onclick="filterHistoryStatus('pending', this)">Pending</button>
+                    <button class="pill" onclick="filterHistoryStatus('approved', this)">Approved</button>
+                </div>
+            </section>
+
+            <section class="carbon-card table-card">
+                <table class="premium-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Position & Organization</th>
+                            <th>Session Date</th>
+                            <th>AI Score</th>
+                            <th>Status</th>
+                            <th class="text-right">Intelligence Report</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in interviews %}
+                        <!-- ✅ KEY: row has data-status for filtering -->
+                        <tr class="history-row" data-status="{{ item.status.lower() }}">
+                            <td>
+                                <div class="job-meta">
+                                    <span class="j-role">{{ item.role }}</span>
+                                    <span class="j-company">{{ item.company }}</span>
+                                </div>
+                            </td>
+                            <td class="text-dim">{{ item.date }}</td>
+                            <td>
+                                {% if item.score != '-' %}
+                                <span class="score-pill">{{ item.score }}</span>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-glow {{ item.status.lower() }}">
+                                    <span class="s-dot"></span> {{ item.status }}
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                {% if item.status == 'Completed' %}
+                                    <a href="/results/{{ item.id }}" class="aurora-link-btn">View Report <i class="fas fa-arrow-right"></i></a>
+                                {% else %}
+                                    <a href="/interview" class="resume-link">Resume Session</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ url_for('static', filename='supabase_client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

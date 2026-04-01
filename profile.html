@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Professional Profile | AI Hire</title>
+    <!-- Same CSS file used for Dashboard/Results -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="premium-dashboard profile-page">
+
+    <!-- SLEEK AURORA SIDEBAR -->
+    <nav class="premium-sidebar">
+        <div class="sidebar-top">
+            <div class="brand-logo">AI Hire<span class="dot">.</span></div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="/view_all" class="nav-item"><i class="fas fa-history"></i> My History</a>
+                <a href="/results" class="nav-item"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a href="/profile" class="nav-item active"><i class="fas fa-user-shield"></i> Profile</a>
+            </div>
+        </div>
+        <div class="sidebar-bottom">
+            <!-- LOGOUT RED -->
+            <a href="/logout" class="nav-item logout-btn-red"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+    </nav>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <div class="dashboard-content">
+            
+            <header class="dashboard-header">
+                <div class="welcome-text">
+                    <h1>Candidate Profile</h1>
+                    <p>Intelligence Overview & Professional Identity</p>
+                </div>
+                <div class="header-tools">
+                    <button type="button" class="aurora-btn-small" onclick="saveProfile()">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </header>
+
+            <div class="profile-grid-system">
+                
+                <!-- LEFT COLUMN: AVATAR & INTEGRITY -->
+                <aside class="profile-aside">
+                    <div class="carbon-card user-hero">
+                        <div class="profile-avatar-wrapper">
+                            <div class="profile-initials-xl">{{ initials }}</div>
+                            <button class="avatar-edit-trigger"><i class="fas fa-camera"></i></button>
+                        </div>
+                        <h2 id="display-name">{{ name }}</h2>
+                        <span class="role-badge-aura">Verified Candidate</span>
+                        
+                        <div class="quick-stats-row">
+                            <div class="q-stat"><strong>{{ user.interviews_completed }}</strong><span>Sessions</span></div>
+                            <div class="q-stat"><strong>{{ user.average_score }}</strong><span>Avg Score</span></div>
+                        </div>
+                    </div>
+
+                    <div class="carbon-card completion-box">
+                        <div class="completion-header">
+                            <span>Profile Integrity</span>
+                            <strong id="completion-text">0%</strong>
+                        </div>
+                        <div class="fat-progress-track">
+                            <!-- ID matches your JS updateCompletion -->
+                            <div id="completion-bar" class="fat-progress-fill"></div>
+                        </div>
+                        <p class="tiny-desc">Fill all fields to reach 100%.</p>
+                    </div>
+                </aside>
+
+                <!-- RIGHT COLUMN: THE FORM -->
+                <div class="profile-main-form">
+                    
+                    <!-- PERSONAL INFO -->
+                    <div class="carbon-card">
+                        <div class="card-title-row"><i class="fas fa-user-circle"></i> <h3>Personal Intelligence</h3></div>
+                        <div class="form-grid-premium">
+                            <div class="form-group-p">
+                                <label>Full Name</label>
+                                <input type="text" value="{{ name }}" id="prof-name">
+                            </div>
+                            <div class="form-group-p">
+                                <label>Email Address</label>
+                                <input type="email" id="prof-email" value="{{ user.email }}">
+                            </div>
+                            <div class="form-group-p">
+                                <label>Primary Role</label>
+                                <select id="prof-role">
+                                    <option>Frontend Developer</option>
+                                    <option selected>Full Stack Developer</option>
+                                    <option>Data Analyst</option>
+                                    <option>UI Designer</option>
+                                </select>
+                            </div>
+                            <div class="form-group-p">
+                                <label>Experience Level</label>
+                                <!-- ID prof-xp matches your logic -->
+                                <select id="prof-xp">
+                                    <option>Intern / Student</option>
+                                    <option>Junior (1-2 years)</option>
+                                    <option selected>Mid-Level (2-5 years)</option>
+                                    <option>Senior (5+ years)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SKILLS & PREFERENCES (FIXED) -->
+                    <div class="carbon-card">
+                        <div class="card-title-row"><i class="fas fa-brain"></i> <h3>Skills & Preferences</h3></div>
+                        
+                        <div class="form-group-p full-width">
+                            <label>Technical Stack (Click to select)</label>
+                            <div class="skills-options">
+                                <span class="skill-chip">React</span>
+                                <span class="skill-chip">Node.js</span>
+                                <span class="skill-chip">SQL</span>
+                                <span class="skill-chip">Python</span>
+                                <span class="skill-chip">AWS</span>
+                                <span class="skill-chip">HTML</span>
+                            </div>
+                            
+                            <label style="margin-top:20px;">Custom Skills</label>
+                            <input type="text" id="custom-skill" class="premium-input-alt" placeholder="Type skill and press Enter">
+                            
+                            <div id="selected-skills" class="selected-skills-container">
+                                <!-- JS will render selected skills here -->
+                            </div>
+                        </div>
+
+                        <div class="form-grid-premium">
+                            <div class="form-group-p">
+                                <label>Opportunity Type</label>
+                                <div class="option-group"> 
+                                    <span class="option-chip active">Internship</span>
+                                    <span class="option-chip">Full-Time</span>
+                                    <span class="option-chip">Part-Time</span>
+                                </div>
+                            </div>
+                            <div class="form-group-p">
+                                <label>Current Location</label>
+                                <input type="text" id="prof-location" placeholder="e.g. Pune, India">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SOCIALS -->
+                    <div class="carbon-card">
+                        <div class="card-title-row"><i class="fas fa-link"></i> <h3>Social Presence</h3></div>
+                        <div class="form-grid-premium">
+                            <div class="form-group-p">
+                                <label><i class="fab fa-github"></i> GitHub</label>
+                                <input type="text" id="prof-github" placeholder="github.com/user">
+                            </div>
+                            <div class="form-group-p">
+                                <label><i class="fab fa-linkedin"></i> LinkedIn</label>
+                                <input type="text" id="prof-linkedin" placeholder="linkedin.com/in/user">
+                            </div>
+                            <div class="form-group-p">
+                                <label><i class="fas fa-phone"></i> Phone Number</label>
+                                <input type="tel" id="prof-phone" placeholder="+91 00000 00000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESUME -->
+                    <div class="carbon-card">
+                        <div class="card-title-row">
+                            <i class="fas fa-file-upload"></i> <h3>Professional Resume</h3>
+                            <button id="remove-file" class="text-danger-btn" style="display:none;">Remove File</button>
+                        </div>
+                        <div class="aurora-upload-zone" id="drop-zone">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drag and drop your <strong>Resume</strong> here</p>
+                                <span>Supported: PDF, DOCX (Max 10MB)</span>
+                            </div>
+                            <input type="file" id="file-input" hidden>
+                            <div id="file-name-display" class="file-name-status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+<!-- FOOTER -->
+                <footer class="dashboard-footer">
+                    <div class="footer-main">
+                        <div class="footer-info">
+                            <div class="footer-logo">AI Hire<span>.</span></div>
+                            <p>Advanced Generative Intelligence for Modern Recruitment.</p>
+                        </div>
+                    </div>
+                    <div class="footer-legal">
+                        <p>&copy; 2024 AI Hire Ecosystem. All rights reserved.</p>
+                         <div class="socials">
+                        <i class="fab fa-linkedin-in"></i>
+                        <i class="fab fa-github"></i> 
+                    </div>
+                </footer>
+    </main>
+
+    <div id="toast" class="toast">Changes Saved Successfully!</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ url_for('static', filename='supabase_client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+
+</body>
+</html>

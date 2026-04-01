@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Executive Dashboard | AI Hire</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="premium-dashboard">
+    
+    <nav class="premium-sidebar">
+        <div class="sidebar-top">
+            <div class="brand-logo">AI Hire<span class="dot">.</span></div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="/view_all" class="nav-item"><i class="fas fa-history"></i> My History</a>
+                <a href="/results" class="nav-item"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a href="/profile" class="nav-item"><i class="fas fa-user-shield"></i> Profile</a>
+            </div>
+        </div>
+        <div class="sidebar-bottom">
+            <a href="/logout" class="nav-item logout-btn-red"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="main-viewport">
+        <div class="dashboard-content">
+            
+<header class="dashboard-header">
+    <div class="welcome-text">
+        <h1>Intelligence Overview</h1>
+        <p>Welcome back, <span class="highlight">{{ name }}</span>. Ready for your next Interview?</p>
+    </div>
+    <div class="header-tools">
+        <!-- Bell now links to History -->
+        <a href="/view_all" class="notification-bell">
+            <i class="far fa-bell"></i>
+            <span class="pulse-dot"></span>
+        </a>
+        <!-- Initials Circle -->
+<div class="header-tools">
+    <a href="/profile" class="avatar-link" title="View Profile">
+        <div class="user-avatar-circle">{{ initials }}</div>
+    </a>
+</div>
+</header>
+
+            <section class="stats-container">
+                {% for key, val in stats.items() %}
+                <div class="stat-glass-card">
+                    <div class="stat-icon-box {{ key }}">
+                        <i class="fas {% if key == 'total' %}fa-layer-group{% elif key == 'pending' %}fa-clock{% elif key == 'shortlisted' %}fa-check-double{% else %}fa-times-circle{% endif %}"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ val }}</h3>
+                        <p>
+                            {% if key == 'total' %}Total Interviews{% else %}{{ key|capitalize }}{% endif %}
+                        </p>
+                    </div>
+                    <!-- ENHANCED INTERACTIVE ARROW -->
+                    <button class="mini-action-btn" onclick="location.href='/view_all'"><i class="fas fa-arrow-right"></i></button>
+                </div>
+                {% endfor %}
+            </section>
+
+            <div class="section-divider">
+                <h2>Priority Interviews</h2>
+                <div class="live-tag"><span class="live-dot"></span> LIVE NOW</div>
+            </div>
+
+            <div class="job-intelligence-grid">
+                {% for job in jobs %}
+                <div class="job-glass-card">
+                    <div class="card-glow"></div>
+                    <div class="job-card-header">
+                        <img src="{{ job.logo }}" class="company-logo">
+                        <span class="difficulty-pill {{ job.difficulty|lower }}">{{ job.difficulty }}</span>
+                    </div>
+                    <div class="job-card-body">
+                        <h3>{{ job.role }}</h3>
+                        <p>{{ job.company }}</p>
+                        <div class="job-traits">
+                            <span><i class="fas fa-map-marker-alt"></i> Remote</span>
+                            <span><i class="fas fa-bolt"></i> Fast-Track</span>
+                        </div>
+                    </div>
+                    <a href="/interview" class="aurora-btn">Initiate Interview</a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <footer class="dashboard-footer">
+                <div class="footer-main">
+                    <div class="footer-info">
+                        <div class="footer-logo">AI Hire<span>.</span></div>
+                        <p>Advanced Generative Intelligence for Modern Recruitment.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="/dashboard">Home</a>
+                        <a href="/profile">Account</a>
+                        <a href="/view_all">History</a>
+                        <a href="/results">Analytics</a>
+                    </div>
+                </div>
+                <div class="footer-legal">
+                    <p>&copy; 2026 AI Hire Ecosystem. All rights reserved.</p>
+                    <div class="socials">
+                        <i class="fab fa-linkedin-in"></i>
+                        <i class="fab fa-github"></i> 
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ url_for('static', filename='supabase_client.js') }}"></script>
+
+<script>
+    async function syncSession() {
+        const { data: { user } } = await window.supabase.auth.getUser();
+
+        if (user) {
+            // User is logged into Supabase, check if Flask knows
+            const flaskUser = "{{ session.get('user_name', '') }}";
+            
+            if (!flaskUser) {
+                // Flask session is empty, sync it now
+                const fullName = user.user_metadata.full_name || "User";
+                await fetch('/api/set_session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: fullName, email: user.email })
+                });
+                window.location.reload(); // Refresh to show user data
+            }
+        } else {
+            // No user in Supabase either? THEN go to login
+            window.location.href = "/login";
+        }
+    }
+    syncSession();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ url_for('static', filename='supabase_client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script>
+    async function checkAndSync() {
+        // 1. Check if Supabase has a user
+        const { data: { user } } = await window.supabase.auth.getUser();
+        
+        // 2. Check if Flask has a session (we use a variable passed from Python)
+        const flaskUser = "{{ session.get('user_id', '') }}";
+
+        if (user && !flaskUser) {
+            console.log("Supabase active, Flask inactive. Syncing...");
+            // Trigger the sync
+            await fetch('/api/set_session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: user.id,
+                    email: user.email,
+                    name: user.user_metadata.full_name || "User"
+                })
+            });
+            window.location.reload(); // Reload to show data
+        } else if (!user) {
+            // If absolutely no one is logged in, go back to login
+            window.location.href = "/login";
+        }
+    }
+    
+    // Run immediately on dashboard load
+    document.addEventListener('DOMContentLoaded', checkAndSync);
+</script>
+
+</body>
+</html>
